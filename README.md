@@ -16,19 +16,22 @@ A production-focused Node native addon built with `napi-rs`, powered by Rust `me
 
 ## Supported Platforms
 
-The native bridge is only compiled where the underlying `meme_generator` and
-`rusqlite` native dependencies are linked. **Other platforms have no functional
-binding** (only a buildable stub on unsupported CI targets):
+The native bridge builds on Linux, macOS and Windows. `meme_generator` and
+`rusqlite` are statically linked (`vendored` / `bundled`), so no extra system
+libraries are required to run the prebuilt binaries.
 
 | Platform | Status | Prebuilt binary |
 | --- | --- | --- |
 | Windows x64 (`win32-x64-msvc`) | ✅ Full support | `WhCatMeme.win32-x64-msvc.node` |
 | macOS Intel (`darwin-x64`) | ✅ Full support | `WhCatMeme.darwin-x64.node` |
 | macOS Apple Silicon (`darwin-arm64`) | ✅ Full support | `WhCatMeme.darwin-arm64.node` |
-| Linux / Android / FreeBSD / WASI | ❌ Not supported | — |
+| Linux x64 glibc (`linux-x64-gnu`) | ✅ Full support | `WhCatMeme.linux-x64-gnu.node` |
+| Linux x64 musl (`linux-x64-musl`) | ✅ Full support | `WhCatMeme.linux-x64-musl.node` |
+| Linux ARM64 glibc (`linux-arm64-gnu`) | ✅ Full support | `WhCatMeme.linux-arm64-gnu.node` |
+| Linux ARM64 musl (`linux-arm64-musl`) | ✅ Full support | `WhCatMeme.linux-arm64-musl.node` |
+| Android / FreeBSD / WASI | ❌ Not built | — |
 
-If you need Linux support, please open an issue; it requires enabling the
-`meme_generator` native toolchain for a Linux target.
+If you need an additional target, please open an issue.
 
 ## Prerequisites
 
@@ -136,8 +139,6 @@ cargo check
   are **not** bundled by default. Call `checkResources()` /
   `checkResourcesInBackground()` at startup, or pre-provision assets under
   `MEME_HOME` (fonts are required for any text rendering).
-- `MemeGenerator` is only exported on supported platforms (see table above).
-  On unsupported platforms importing it will throw at construction time.
 
 ## Acknowledgements
 

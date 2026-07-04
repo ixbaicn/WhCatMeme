@@ -2,21 +2,13 @@ import test from 'ava'
 
 import { MemeGenerator } from '../index'
 
-// The full meme_generator bridge is only compiled on Windows x64 and macOS
-// (x86_64 + aarch64). On every other platform (e.g. Linux runners in a forked
-// CI) `MemeGenerator` is not exported, so these tests are skipped there rather
-// than failing.
-const isSupportedPlatform =
-  process.platform === 'win32' ||
-  process.platform === 'darwin'
-
-const maybeTest = isSupportedPlatform ? test : test.skip
-
-maybeTest('MemeGenerator is exported on supported platforms', (t) => {
+// The meme_generator bridge builds on Linux, macOS and Windows, so
+// MemeGenerator is expected to be available on all CI test targets.
+test('MemeGenerator is exported', (t) => {
   t.truthy(typeof MemeGenerator === 'function')
 })
 
-maybeTest('metadata APIs return sane values', (t) => {
+test('metadata APIs return sane values', (t) => {
   const meme = new MemeGenerator()
   // version is the underlying meme_generator version string, e.g. "0.2.x"
   t.is(typeof meme.version(), 'string')
@@ -32,7 +24,7 @@ maybeTest('metadata APIs return sane values', (t) => {
   t.is(typeof meme.readConfigFile(), 'string')
 })
 
-maybeTest('enable/disable state round-trips and persists', (t) => {
+test('enable/disable state round-trips and persists', (t) => {
   const meme = new MemeGenerator()
   // Find any real key so the test does not depend on a specific template.
   const keys = meme.getMemeKeys(true)
@@ -52,7 +44,7 @@ maybeTest('enable/disable state round-trips and persists', (t) => {
   t.throws(() => meme.setMemeEnabled('this_key_does_not_exist_xyz', true))
 })
 
-maybeTest('validateGeneratePayload rejects unknown keys cleanly', (t) => {
+test('validateGeneratePayload rejects unknown keys cleanly', (t) => {
   const meme = new MemeGenerator()
   const result = meme.validateGeneratePayload({
     key: 'this_key_does_not_exist_xyz',
@@ -67,7 +59,7 @@ maybeTest('validateGeneratePayload rejects unknown keys cleanly', (t) => {
   )
 })
 
-maybeTest('generateRandom returns a result with a buffer (or fallback)', (t) => {
+test('generateRandom returns a result with a buffer (or fallback)', (t) => {
   const meme = new MemeGenerator()
   const result = meme.generateRandom({
     filters: { fallbackPreview: true },
@@ -79,10 +71,6 @@ maybeTest('generateRandom returns a result with a buffer (or fallback)', (t) => 
 })
 
 test('unsupported keys are sanitized (validation surfaces INVALID_PAYLOAD)', (t) => {
-  if (!isSupportedPlatform) {
-    t.pass()
-    return
-  }
   const meme = new MemeGenerator()
   // illegal characters in the key fail format validation before lookup
   const result = meme.validateGeneratePayload({

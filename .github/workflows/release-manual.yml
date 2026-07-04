@@ -35,9 +35,8 @@ jobs:
   build:
     strategy:
       fail-fast: false
-      # The meme_generator / rusqlite native bridge is only linked on
-      # Windows x64 and macOS (x86_64 + aarch64). Other targets produce a
-      # useless plus100-only shell, so they are intentionally excluded.
+      # meme_generator + rusqlite use vendored/bundled native libraries, so
+      # the full MemeGenerator bridge builds on Linux, macOS and Windows.
       matrix:
         settings:
           - host: macos-latest
@@ -49,6 +48,18 @@ jobs:
           - host: macos-latest
             target: aarch64-apple-darwin
             build: yarn build --target aarch64-apple-darwin
+          - host: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            build: yarn build --target x86_64-unknown-linux-gnu --use-napi-cross
+          - host: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            build: yarn build --target x86_64-unknown-linux-musl -x
+          - host: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            build: yarn build --target aarch64-unknown-linux-gnu
+          - host: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            build: yarn build --target aarch64-unknown-linux-musl -x
     name: Build ${{ matrix.settings.target }}
     runs-on: ${{ matrix.settings.host }}
     steps:
@@ -75,6 +86,17 @@ jobs:
             .cargo-cache
             target/
           key: manual-release-${{ matrix.settings.target }}-${{ matrix.settings.host }}
+      - uses: mlugg/setup-zig@v2
+        if: ${{ contains(matrix.settings.target, 'musl') }}
+        with:
+          version: 0.14.1
+      - name: Install cargo-zigbuild
+        uses: taiki-e/install-action@v2
+        if: ${{ contains(matrix.settings.target, 'musl') }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tool: cargo-zigbuild
       - name: Install dependencies
         run: yarn install
       - name: Build

@@ -16,17 +16,21 @@
 
 ## 支持平台
 
-原生桥仅在底层 `meme_generator` 与 `rusqlite` 原生依赖被链接的平台上编译。
-**其他平台没有可用绑定**（CI 上仅产出可编译的占位 stub）：
+原生桥在 Linux、macOS、Windows 上均可构建。`meme_generator` 与 `rusqlite` 通过
+`vendored` / `bundled` 静态链接，因此运行预编译二进制无需额外安装系统库。
 
 | 平台 | 状态 | 预编译二进制 |
 | --- | --- | --- |
 | Windows x64（`win32-x64-msvc`） | ✅ 完整支持 | `WhCatMeme.win32-x64-msvc.node` |
 | macOS Intel（`darwin-x64`） | ✅ 完整支持 | `WhCatMeme.darwin-x64.node` |
 | macOS Apple Silicon（`darwin-arm64`） | ✅ 完整支持 | `WhCatMeme.darwin-arm64.node` |
-| Linux / Android / FreeBSD / WASI | ❌ 不支持 | — |
+| Linux x64 glibc（`linux-x64-gnu`） | ✅ 完整支持 | `WhCatMeme.linux-x64-gnu.node` |
+| Linux x64 musl（`linux-x64-musl`） | ✅ 完整支持 | `WhCatMeme.linux-x64-musl.node` |
+| Linux ARM64 glibc（`linux-arm64-gnu`） | ✅ 完整支持 | `WhCatMeme.linux-arm64-gnu.node` |
+| Linux ARM64 musl（`linux-arm64-musl`） | ✅ 完整支持 | `WhCatMeme.linux-arm64-musl.node` |
+| Android / FreeBSD / WASI | ❌ 未构建 | — |
 
-如需 Linux 支持，请提 issue；需要为某个 Linux 目标启用 `meme_generator` 原生工具链。
+如需其他目标，请提 issue。
 
 ## 前置条件
 
@@ -131,8 +135,6 @@ cargo check
 - 预编译二进制可免去 Rust 编译，但默认**不**内置图片/字体素材。
   建议在启动时调用 `checkResources()` 或 `checkResourcesInBackground()`，
   或在部署阶段预置 `MEME_HOME` 资源目录（任何文字渲染都需要字体）。
-- `MemeGenerator` 仅在受支持平台上导出（见上表）。在不支持平台上，
-  构造时即会抛出异常。
 
 ## 鸣谢
 

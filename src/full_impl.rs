@@ -327,7 +327,7 @@ impl MemeGenerator {
   #[napi]
   pub fn get_meme_keys(&self, include_disabled: Option<bool>) -> Result<Vec<String>> {
     let include_disabled = include_disabled.unwrap_or(false);
-    let keys = get_meme_keys();
+    let keys: Vec<String> = get_meme_keys().into_iter().map(|k| k.to_string()).collect();
     if include_disabled {
       return Ok(keys);
     }
@@ -833,8 +833,13 @@ impl MemeGenerator {
       TextMatchMode::Strict,
     )?;
 
-    let (result, _) =
-      try_generate_candidates(&self.state_store, &candidates, &base_images, &base_options, seed);
+    let (result, _) = try_generate_candidates(
+      &self.state_store,
+      &candidates,
+      &base_images,
+      &base_options,
+      seed,
+    );
     if let Some(r) = result {
       return Ok(r);
     }
@@ -855,8 +860,13 @@ impl MemeGenerator {
       TextMatchMode::Relaxed,
     )?;
 
-    let (result, last_error) =
-      try_generate_candidates(&self.state_store, &candidates, &base_images, &base_options, seed);
+    let (result, last_error) = try_generate_candidates(
+      &self.state_store,
+      &candidates,
+      &base_images,
+      &base_options,
+      seed,
+    );
     if let Some(r) = result {
       return Ok(r);
     }
@@ -1028,6 +1038,7 @@ fn resolve_prefer_type(input_type: InputType, filter_prefer: Option<&str>) -> In
 /// - `Relaxed`: user texts must be <= max_texts. When user texts < min_texts,
 ///   supplementation is attempted; if it fails the candidate is still included
 ///   with user texts as-is, letting the underlying engine decide.
+#[allow(clippy::too_many_arguments)]
 fn collect_candidates(
   state_store: &StateStore,
   exclude_keys: &[String],
@@ -1089,7 +1100,12 @@ fn collect_candidates(
 
     if input_texts < p.min_texts as u32 {
       // Try supplementing with default_texts
-      match build_texts_with_defaults(base_texts, p.min_texts as u32, p.max_texts as u32, &p.default_texts) {
+      match build_texts_with_defaults(
+        base_texts,
+        p.min_texts as u32,
+        p.max_texts as u32,
+        &p.default_texts,
+      ) {
         Some(texts) => {
           candidates.push(RandomCandidate { key, texts });
         }
