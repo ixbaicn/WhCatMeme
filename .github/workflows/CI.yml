@@ -49,8 +49,10 @@ jobs:
       matrix:
         # meme_generator + rusqlite use vendored/bundled native libraries, so
         # the full MemeGenerator bridge builds on Linux, macOS and Windows.
-        # aarch64-linux builds natively on ubuntu-24.04-arm (no QEMU).
-        # musl targets cross-compile via zig.
+        # Linux targets build natively (aarch64 on ubuntu-24.04-arm) because
+        # Skia is compiled from source and needs the host toolchain +
+        # fontconfig dev headers. musl/Alpine is not supported (Skia source
+        # build on musl is unverified upstream).
         settings:
           - host: macos-latest
             target: x86_64-apple-darwin
@@ -63,16 +65,10 @@ jobs:
             build: yarn build --target aarch64-apple-darwin
           - host: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            build: yarn build --target x86_64-unknown-linux-gnu --use-napi-cross
-          - host: ubuntu-latest
-            target: x86_64-unknown-linux-musl
-            build: yarn build --target x86_64-unknown-linux-musl -x
+            build: yarn build --target x86_64-unknown-linux-gnu
           - host: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             build: yarn build --target aarch64-unknown-linux-gnu
-          - host: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-musl
-            build: yarn build --target aarch64-unknown-linux-musl -x
     name: stable - ${{ matrix.settings.target }} - node@22
     runs-on: ${{ matrix.settings.host }}
     steps:
@@ -82,6 +78,13 @@ jobs:
         with:
           node-version: 24
           cache: yarn
+      - name: Install system dependencies (Linux)
+        if: ${{ startsWith(matrix.settings.host, 'ubuntu') }}
+        run: |
+          sudo apt-get update
+          # fontconfig dev headers are required to compile Skia's font manager.
+          # FreeType is statically embedded via the `embed-freetype` cargo feature.
+          sudo apt-get install -y libfontconfig1-dev
       - name: Install
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -97,17 +100,6 @@ jobs:
             .cargo-cache
             target/
           key: ${{ matrix.settings.target }}-cargo-${{ matrix.settings.host }}
-      - uses: mlugg/setup-zig@v2
-        if: ${{ contains(matrix.settings.target, 'musl') }}
-        with:
-          version: 0.14.1
-      - name: Install cargo-zigbuild
-        uses: taiki-e/install-action@v2
-        if: ${{ contains(matrix.settings.target, 'musl') }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          tool: cargo-zigbuild
       - name: Install dependencies
         run: yarn install
       - name: Build
@@ -170,9 +162,7 @@ jobs:
       matrix:
         target:
           - x86_64-unknown-linux-gnu
-          - x86_64-unknown-linux-musl
           - aarch64-unknown-linux-gnu
-          - aarch64-unknown-linux-musl
         node:
           - '20'
           - '22'
@@ -184,27 +174,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: yarn
-      - name: Output docker params
-        id: docker
-        run: |
-          node -e "
-            if ('${{ matrix.target }}'.startsWith('aarch64')) {
-              console.log('PLATFORM=linux/arm64')
-            } else {
-              console.log('PLATFORM=linux/amd64')
-            }
-          " >> $GITHUB_OUTPUT
-          node -e "
-            if ('${{ matrix.target }}'.endsWith('-musl')) {
-              console.log('IMAGE=node:${{ matrix.node }}-alpine')
-            } else {
-              console.log('IMAGE=node:${{ matrix.node }}-slim')
-            }
-          " >> $GITHUB_OUTPUT
       - name: Install dependencies
         run: |
           yarn config set --json supportedArchitectures.cpu '["current", "arm64", "x64"]'
-          yarn config set --json supportedArchitectures.libc '["current", "musl", "gnu"]'
+          yarn config set --json supportedArchitectures.libc '["current", "gnu"]'
           yarn install
       - name: Download artifacts
         uses: actions/download-artifact@v7
@@ -215,12 +188,7 @@ jobs:
         run: ls -R .
         shell: bash
       - name: Test bindings
-        uses: tj-actions/docker-run@v2
-        with:
-          image: ${{ steps.docker.outputs.IMAGE }}
-          name: test-bindings-${{ matrix.target }}
-          options: '-v ${{ github.workspace }}:${{ github.workspace }} -w ${{ github.workspace }} --platform ${{ steps.docker.outputs.PLATFORM }}'
-          args: yarn test
+        run: yarn test
   publish:
     name: Publish
     runs-on: ubuntu-latest

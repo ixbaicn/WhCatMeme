@@ -17,7 +17,8 @@
 ## 支持平台
 
 原生桥在 Linux、macOS、Windows 上均可构建。`meme_generator` 与 `rusqlite` 通过
-`vendored` / `bundled` 静态链接，因此运行预编译二进制无需额外安装系统库。
+`vendored` / `bundled` 静态链接，FreeType 通过 `embed-freetype` 特性内嵌，
+因此预编译二进制运行时无需系统图形栈（仅 fontconfig 为运行时依赖）。
 
 | 平台 | 状态 | 预编译二进制 |
 | --- | --- | --- |
@@ -25,10 +26,10 @@
 | macOS Intel（`darwin-x64`） | ✅ 完整支持 | `WhCatMeme.darwin-x64.node` |
 | macOS Apple Silicon（`darwin-arm64`） | ✅ 完整支持 | `WhCatMeme.darwin-arm64.node` |
 | Linux x64 glibc（`linux-x64-gnu`） | ✅ 完整支持 | `WhCatMeme.linux-x64-gnu.node` |
-| Linux x64 musl（`linux-x64-musl`） | ✅ 完整支持 | `WhCatMeme.linux-x64-musl.node` |
 | Linux ARM64 glibc（`linux-arm64-gnu`） | ✅ 完整支持 | `WhCatMeme.linux-arm64-gnu.node` |
-| Linux ARM64 musl（`linux-arm64-musl`） | ✅ 完整支持 | `WhCatMeme.linux-arm64-musl.node` |
-| Android / FreeBSD / WASI | ❌ 未构建 | — |
+| Linux musl / Android / FreeBSD / WASI | ❌ 未构建 | — |
+
+> musl（Alpine）暂不支持：底层 `skia` crate 需从源码编译，其 musl 构建上游未验证。
 
 如需其他目标，请提 issue。
 

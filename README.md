@@ -17,8 +17,9 @@ A production-focused Node native addon built with `napi-rs`, powered by Rust `me
 ## Supported Platforms
 
 The native bridge builds on Linux, macOS and Windows. `meme_generator` and
-`rusqlite` are statically linked (`vendored` / `bundled`), so no extra system
-libraries are required to run the prebuilt binaries.
+`rusqlite` are statically linked (`vendored` / `bundled`), and FreeType is
+embedded via the `embed-freetype` feature, so the prebuilt binaries do not
+need a system graphics stack to run (fontconfig is the only runtime lib).
 
 | Platform | Status | Prebuilt binary |
 | --- | --- | --- |
@@ -26,10 +27,11 @@ libraries are required to run the prebuilt binaries.
 | macOS Intel (`darwin-x64`) | ✅ Full support | `WhCatMeme.darwin-x64.node` |
 | macOS Apple Silicon (`darwin-arm64`) | ✅ Full support | `WhCatMeme.darwin-arm64.node` |
 | Linux x64 glibc (`linux-x64-gnu`) | ✅ Full support | `WhCatMeme.linux-x64-gnu.node` |
-| Linux x64 musl (`linux-x64-musl`) | ✅ Full support | `WhCatMeme.linux-x64-musl.node` |
 | Linux ARM64 glibc (`linux-arm64-gnu`) | ✅ Full support | `WhCatMeme.linux-arm64-gnu.node` |
-| Linux ARM64 musl (`linux-arm64-musl`) | ✅ Full support | `WhCatMeme.linux-arm64-musl.node` |
-| Android / FreeBSD / WASI | ❌ Not built | — |
+| Linux musl / Android / FreeBSD / WASI | ❌ Not built | — |
+
+> musl (Alpine) is not supported because the underlying `skia` crate is
+> compiled from source and its musl build is not verified upstream.
 
 If you need an additional target, please open an issue.
 

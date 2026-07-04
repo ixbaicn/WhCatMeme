@@ -37,6 +37,8 @@ jobs:
       fail-fast: false
       # meme_generator + rusqlite use vendored/bundled native libraries, so
       # the full MemeGenerator bridge builds on Linux, macOS and Windows.
+      # Linux targets build natively (aarch64 on ubuntu-24.04-arm). musl/Alpine
+      # is not supported (Skia source build on musl is unverified upstream).
       matrix:
         settings:
           - host: macos-latest
@@ -50,16 +52,10 @@ jobs:
             build: yarn build --target aarch64-apple-darwin
           - host: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            build: yarn build --target x86_64-unknown-linux-gnu --use-napi-cross
-          - host: ubuntu-latest
-            target: x86_64-unknown-linux-musl
-            build: yarn build --target x86_64-unknown-linux-musl -x
+            build: yarn build --target x86_64-unknown-linux-gnu
           - host: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             build: yarn build --target aarch64-unknown-linux-gnu
-          - host: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-musl
-            build: yarn build --target aarch64-unknown-linux-musl -x
     name: Build ${{ matrix.settings.target }}
     runs-on: ${{ matrix.settings.host }}
     steps:
@@ -71,6 +67,11 @@ jobs:
         with:
           node-version: 24
           cache: yarn
+      - name: Install system dependencies (Linux)
+        if: ${{ startsWith(matrix.settings.host, 'ubuntu') }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -86,17 +87,6 @@ jobs:
             .cargo-cache
             target/
           key: manual-release-${{ matrix.settings.target }}-${{ matrix.settings.host }}
-      - uses: mlugg/setup-zig@v2
-        if: ${{ contains(matrix.settings.target, 'musl') }}
-        with:
-          version: 0.14.1
-      - name: Install cargo-zigbuild
-        uses: taiki-e/install-action@v2
-        if: ${{ contains(matrix.settings.target, 'musl') }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          tool: cargo-zigbuild
       - name: Install dependencies
         run: yarn install
       - name: Build

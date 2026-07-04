@@ -14,7 +14,10 @@ napi-derive = "3.0.0"
 # meme_generator and rusqlite are cross-platform and use vendored/bundled
 # native libraries, so they build on Linux, macOS and Windows without any
 # system toolchain requirement beyond the Rust target.
-meme_generator = { version = "0.2.2", features = ["vendored"] }
+# `embed-freetype` statically embeds FreeType into the build so the Skia
+# source compile does not need a system FreeType dev package (fontconfig
+# dev headers are still required at build time, see CI).
+meme_generator = { version = "0.2.2", features = ["vendored", "embed-freetype"] }
 rusqlite = { version = "0.32.1", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
