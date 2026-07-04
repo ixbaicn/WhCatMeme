@@ -1174,7 +1174,7 @@ fn fallback_preview_generate(
 ) -> Result<GenerateMemeResult> {
   let keys: Vec<String> = get_meme_keys()
     .into_iter()
-    .map(ToOwned::to_owned)
+    .map(|k| k.to_string())
     .filter(|k| !exclude_keys.iter().any(|e| e == k))
     .filter(|k| state_store.is_enabled(k).unwrap_or(false))
     .collect();
