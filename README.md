@@ -14,9 +14,45 @@ A production-focused Node native addon built with `napi-rs`, powered by Rust `me
 - Standardized machine-readable error codes
 - Panic-safe Rust bridge to protect Node process stability
 
+## Supported Platforms
+
+The native bridge is only compiled where the underlying `meme_generator` and
+`rusqlite` native dependencies are linked. **Other platforms have no functional
+binding** (only a buildable stub on unsupported CI targets):
+
+| Platform | Status | Prebuilt binary |
+| --- | --- | --- |
+| Windows x64 (`win32-x64-msvc`) | ✅ Full support | `WhCatMeme.win32-x64-msvc.node` |
+| macOS Intel (`darwin-x64`) | ✅ Full support | `WhCatMeme.darwin-x64.node` |
+| macOS Apple Silicon (`darwin-arm64`) | ✅ Full support | `WhCatMeme.darwin-arm64.node` |
+| Linux / Android / FreeBSD / WASI | ❌ Not supported | — |
+
+If you need Linux support, please open an issue; it requires enabling the
+`meme_generator` native toolchain for a Linux target.
+
+## Prerequisites
+
+The addon ships prebuilt binaries, so **you do not need Rust to use it**. You
+do, however, need the meme assets (fonts + images) that `meme_generator`
+expects at runtime:
+
+1. **Fonts** — `meme_generator` renders text, so at least one CJK font and a
+   Latin font must be present. On a clean system run the resource check (see
+   below) or pre-place fonts under `MEME_HOME/fonts`.
+2. **Template images** — some templates ship placeholder assets; missing ones
+   surface as `RESOURCE_MISSING` from `getResourceStatus()`.
+
+Set `MEME_HOME` to control where the engine looks for resources and where the
+state SQLite lives (defaults to a platform cache dir).
+
+```bash
+# On first run / deploy, provision resources:
+node -e "require('./index').checkResources()"   # or checkResourcesInBackground()
+```
+
 ## Build From Source
 
-This project is currently source-first (not published to npm yet).
+Only needed on supported platforms if you want to rebuild the native binding.
 
 ```bash
 git clone https://github.com/ixbaicn/WhCatMeme.git
@@ -96,9 +132,12 @@ cargo check
 
 - This project prioritizes runtime safety in mixed Node/Rust process model.
 - Input validation is strict by design to reduce integration risk.
-- If you use external meme packs/resources, run resource checks before production traffic.
-- Prebuilt binaries remove Rust compile requirements, but image/font assets are not fully bundled by default.  
-  Call `checkResources()` or `checkResourcesInBackground()` at startup, or pre-provision assets under `MEME_HOME`.
+- Prebuilt binaries remove Rust compile requirements, but image/font assets
+  are **not** bundled by default. Call `checkResources()` /
+  `checkResourcesInBackground()` at startup, or pre-provision assets under
+  `MEME_HOME` (fonts are required for any text rendering).
+- `MemeGenerator` is only exported on supported platforms (see table above).
+  On unsupported platforms importing it will throw at construction time.
 
 ## Acknowledgements
 

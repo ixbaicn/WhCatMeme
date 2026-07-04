@@ -1,21 +1,26 @@
 import { Bench } from 'tinybench'
 
-import { plus100 } from '../index.js'
+import { MemeGenerator } from '../index.js'
 
-function add(a: number) {
-  return a + 100
+// The full meme_generator bridge is only compiled on Windows x64 and macOS.
+if (process.platform !== 'win32' && process.platform !== 'darwin') {
+  console.log('Benchmark skipped: MemeGenerator is not available on this platform.')
+} else {
+  const meme = new MemeGenerator()
+
+  const b = new Bench()
+
+  // getResourceStatus touches the DB + template metadata without rendering,
+  // giving a cheap signal of native-call overhead per invocation.
+  b.add('MemeGenerator#memeHome', () => {
+    meme.memeHome()
+  })
+
+  b.add('MemeGenerator#getMemeKeys', () => {
+    meme.getMemeKeys(true)
+  })
+
+  await b.run()
+
+  console.table(b.table())
 }
-
-const b = new Bench()
-
-b.add('Native a + 100', () => {
-  plus100(10)
-})
-
-b.add('JavaScript a + 100', () => {
-  add(10)
-})
-
-await b.run()
-
-console.table(b.table())

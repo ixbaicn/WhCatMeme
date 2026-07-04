@@ -1,7 +1,9 @@
 #![deny(clippy::all)]
 
-use napi_derive::napi;
-
+// The full meme-generator bridge is only compiled on platforms where the
+// underlying `meme_generator` / `rusqlite` native dependencies are linked:
+// Windows x64 and macOS (x86_64 + aarch64). See `Cargo.toml` for the matching
+// target-specific dependency block.
 #[cfg(any(
   all(target_os = "windows", target_arch = "x86_64"),
   all(
@@ -19,9 +21,3 @@ mod full_impl;
   )
 ))]
 pub use full_impl::*;
-
-// Keep a minimal API on all targets so CI/test matrices can compile and run.
-#[napi]
-pub fn plus_100(input: u32) -> u32 {
-  input + 100
-}

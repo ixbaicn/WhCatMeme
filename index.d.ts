@@ -138,7 +138,13 @@ export interface ParserFlagsDto {
   longAliases: Array<string>
 }
 
-export declare function plus100(input: number): number
+export interface ResourceStatus {
+  key: string
+  enabled: boolean
+  available: boolean
+  code?: string
+  message?: string
+}
 
 export interface RandomGenerateFilter {
   requireImages?: boolean
@@ -153,14 +159,6 @@ export interface RandomGenerateFilter {
   preferType?: string
   /** Whether to allow preview fallback when all candidates fail. Default: true. */
   fallbackPreview?: boolean
-}
-
-export interface ResourceStatus {
-  key: string
-  enabled: boolean
-  available: boolean
-  code?: string
-  message?: string
 }
 
 export interface ValidationIssue {

@@ -566,4 +566,3 @@ if (!nativeBinding) {
 
 module.exports = nativeBinding
 module.exports.MemeGenerator = nativeBinding.MemeGenerator
-module.exports.plus100 = nativeBinding.plus100

@@ -14,9 +14,41 @@
 - 机器可读错误码标准化
 - Rust `panic` 隔离，保护 Node 进程稳定性
 
+## 支持平台
+
+原生桥仅在底层 `meme_generator` 与 `rusqlite` 原生依赖被链接的平台上编译。
+**其他平台没有可用绑定**（CI 上仅产出可编译的占位 stub）：
+
+| 平台 | 状态 | 预编译二进制 |
+| --- | --- | --- |
+| Windows x64（`win32-x64-msvc`） | ✅ 完整支持 | `WhCatMeme.win32-x64-msvc.node` |
+| macOS Intel（`darwin-x64`） | ✅ 完整支持 | `WhCatMeme.darwin-x64.node` |
+| macOS Apple Silicon（`darwin-arm64`） | ✅ 完整支持 | `WhCatMeme.darwin-arm64.node` |
+| Linux / Android / FreeBSD / WASI | ❌ 不支持 | — |
+
+如需 Linux 支持，请提 issue；需要为某个 Linux 目标启用 `meme_generator` 原生工具链。
+
+## 前置条件
+
+扩展附带预编译二进制，**使用时无需 Rust**。但运行时仍需要 `meme_generator`
+所需的素材资源（字体 + 图片）：
+
+1. **字体**：`meme_generator` 需要渲染文字，至少需要一款中日韩字体和一款西文字体。
+   全新系统上请先运行资源检查（见下），或将字体预置到 `MEME_HOME/fonts`。
+2. **模板图片**：部分模板自带占位素材，缺失时 `getResourceStatus()` 会返回
+   `RESOURCE_MISSING`。
+
+通过 `MEME_HOME` 环境变量控制引擎查找资源的根目录及状态 SQLite 的位置
+（默认为平台缓存目录）。
+
+```bash
+# 首次运行 / 部署时预置资源：
+node -e "require('./index').checkResources()"   # 或 checkResourcesInBackground()
+```
+
 ## 从源码构建
 
-当前项目以源码方式使用（尚未发布到 npm）。
+仅在已支持平台上、需要重新构建原生绑定时才需要。
 
 ```bash
 git clone https://github.com/ixbaicn/WhCatMeme.git
@@ -96,9 +128,11 @@ cargo check
 
 - 本项目优先保证 Node + Rust 同进程场景下的稳定性。
 - 输入校验默认较严格，用于降低业务接入风险。
-- 使用外部 meme 包或资源时，建议先执行资源检查再接入线上流量。
-- 使用预编译二进制可以免去 Rust 编译，但默认不会完整内置图片/字体素材。  
-  建议在启动时调用 `checkResources()` 或 `checkResourcesInBackground()`，或在部署阶段预置 `MEME_HOME` 资源目录。
+- 预编译二进制可免去 Rust 编译，但默认**不**内置图片/字体素材。
+  建议在启动时调用 `checkResources()` 或 `checkResourcesInBackground()`，
+  或在部署阶段预置 `MEME_HOME` 资源目录（任何文字渲染都需要字体）。
+- `MemeGenerator` 仅在受支持平台上导出（见上表）。在不支持平台上，
+  构造时即会抛出异常。
 
 ## 鸣谢
 

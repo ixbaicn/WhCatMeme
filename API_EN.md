@@ -69,11 +69,12 @@ Standard generation API.
 
 ### `generateMemeDetailed(payload: GenerateMemePayload): GenerateMemeResult`
 Returns:
+- `key: string`
 - `buffer: Buffer`
 - `mime: string` (e.g. `image/png` / `image/gif`)
 - `usedImages: number`
 - `usedTexts: number`
-- `key: string`
+- `fallback: boolean` — always `false` here (only `generateRandom` produces fallback results)
 
 ### `generateMemePreview(key: string, options?): Buffer`
 Generates preview output for a template.

@@ -119,7 +119,12 @@ dist
 /target
 Cargo.lock
 
+# napi-rs build artifacts (native bindings, WASI glue, wasm workers)
 *.node
+*.wasm
+WhCatMeme.wasi*.cjs
+WhCatMeme.wasi*.js
+wasi-worker*.mjs
 .pnp.*
 .yarn/*
 !.yarn/patches

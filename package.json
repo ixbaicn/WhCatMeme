@@ -1,15 +1,22 @@
 {
   "name": "WhCatMeme",
   "version": "1.0.0",
-  "description": "Template project for writing node package with napi-rs",
+  "description": "Production-focused Node native addon (napi-rs + Rust meme_generator) for generating memes",
   "main": "index.js",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/napi-rs/package-template.git"
+    "url": "git+ssh://git@github.com/ixbaicn/WhCatMeme.git"
+  },
+  "homepage": "https://github.com/ixbaicn/WhCatMeme#readme",
+  "bugs": {
+    "url": "https://github.com/ixbaicn/WhCatMeme/issues"
   },
   "license": "MIT",
   "browser": "browser.js",
   "keywords": [
+    "meme",
+    "meme-generator",
+    "image",
     "napi-rs",
     "NAPI",
     "N-API",
@@ -27,18 +34,7 @@
     "targets": [
       "x86_64-pc-windows-msvc",
       "x86_64-apple-darwin",
-      "x86_64-unknown-linux-gnu",
-      "x86_64-unknown-linux-musl",
-      "aarch64-unknown-linux-gnu",
-      "i686-pc-windows-msvc",
-      "armv7-unknown-linux-gnueabihf",
-      "aarch64-apple-darwin",
-      "aarch64-linux-android",
-      "x86_64-unknown-freebsd",
-      "aarch64-unknown-linux-musl",
-      "aarch64-pc-windows-msvc",
-      "armv7-linux-androideabi",
-      "wasm32-wasip1-threads"
+      "aarch64-apple-darwin"
     ]
   },
   "engines": {

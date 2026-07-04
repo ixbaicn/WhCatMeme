@@ -69,11 +69,12 @@ const meme = new MemeGenerator({
 
 ### `generateMemeDetailed(payload: GenerateMemePayload): GenerateMemeResult`
 返回结构：
+- `key: string`
 - `buffer: Buffer`
 - `mime: string`（如 `image/png` / `image/gif`）
 - `usedImages: number`
 - `usedTexts: number`
-- `key: string`
+- `fallback: boolean` — 此处恒为 `false`（仅 `generateRandom` 会产生兜底结果）
 
 ### `generateMemePreview(key: string, options?): Buffer`
 生成模板预览图。
